@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   test:
+    needs: secrets
     runs-on: ubuntu-latest
     defaults:
       run: {working-directory: services}
@@ -17,6 +18,16 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -r requirements.txt pytest fakeredis
           .venv/bin/python -m pytest
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0  
+      - run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --redact --verbose
 
   image:
     needs: test
