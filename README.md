@@ -22,3 +22,4 @@ Rollback is best effort: a crash mid-checkout can lose a cart or strand stock.
 
 ## AWS mapping
 web: ALB (+ S3/CloudFront) · services: ECS Fargate · db: RDS · redis: ElastiCache
+Testing branch protection.
