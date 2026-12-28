@@ -4,7 +4,9 @@ from psycopg.rows import dict_row
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
-
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
 def db():
     # commits on success, rolls back on exception
     return psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
