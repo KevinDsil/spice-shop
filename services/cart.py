@@ -1,11 +1,14 @@
 import redis
 import requests
 from flask import Flask, jsonify, request
+from prometheus_client import CollectorRegistry
+from prometheus_flask_exporter import PrometheusMetrics
 
 app = Flask(__name__)
 @app.get("/healthz")
 def healthz():
     return {"status": "ok"}
+PrometheusMetrics(app, registry=CollectorRegistry())
 r = redis.Redis(host="redis", decode_responses=True)
 TTL = 60 * 60  # carts expire after an hour of inactivity
 
