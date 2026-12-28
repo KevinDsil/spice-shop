@@ -5,6 +5,9 @@ from flask import Flask, jsonify, request
 from pymongo import MongoClient
 
 app = Flask(__name__)
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
 CART, PRODUCTS = "http://cart:8000", "http://products:8000"
 orders = MongoClient(os.environ["MONGO_URL"], tz_aware=True,
                      serverSelectionTimeoutMS=3000).shop.orders

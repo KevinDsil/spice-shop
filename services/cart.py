@@ -3,6 +3,9 @@ import requests
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
 r = redis.Redis(host="redis", decode_responses=True)
 TTL = 60 * 60  # carts expire after an hour of inactivity
 
