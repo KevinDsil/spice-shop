@@ -74,3 +74,28 @@ jobs:
             docker tag "$image:$GITHUB_SHA" "$image:latest"
             docker push "$image:latest"
           done
+
+  bump:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ github.repository_owner }}/spice-shop-gitops
+          token: ${{ secrets.GITOPS_TOKEN }}
+
+      - name: Open a PR with the new image tags
+        env:
+          GH_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+        run: |
+          branch="bump-${GITHUB_SHA::7}"
+          git switch -c "$branch"
+          sed -i -E "s#(spice-shop-(services|web)):.*#\1:${GITHUB_SHA}#" chart/values.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Deploy ${GITHUB_SHA::7}"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Deploy ${GITHUB_SHA::7}" \
+            --body "New images from $GITHUB_REPOSITORY@$GITHUB_SHA"
