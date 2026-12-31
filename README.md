@@ -1,24 +1,41 @@
-# The Spice Counter: three-tier microservices shop
+# The Spice Counter — Microservices E-Commerce Platform
 
-Run: `docker compose up --build`, then open http://localhost:8080
+A three-tier e-commerce microservices application built with Python/Flask, polyglot persistence (Redis, PostgreSQL, MongoDB), Nginx reverse proxying, and a DevSecOps GitHub Actions pipeline publishing to GHCR.
 
-| Tier | Containers |
-|---|---|
-| Presentation | web (nginx: static page + reverse proxy) |
-| Application | products, cart, orders (Flask) |
-| Data | db (Postgres: products, orders), redis (carts, 1 h TTL) |
+## Architecture
 
-## Who talks to whom
-- browser -> web -> products / cart / orders
-- cart -> products (does the item exist?)
-- orders -> cart (take) -> products (reserve stock) -> Postgres (save order)
+- **Web Tier:** Non-root Nginx reverse proxy serving the frontend and routing `/api/*` traffic to internal services.
+- **Service Tier:** Separate Flask/Gunicorn services for `products`, `cart`, and `orders` communicating over HTTP.
+- **Data Tier:**
+  - **Redis:** Temporary shopping carts with TTL expiration.
+  - **PostgreSQL:** Product catalog and inventory stock.
+  - **MongoDB:** Order documents with nested line items.
 
-If a step fails, orders puts the stock and cart back.
+> _Architecture diagram placeholder: add diagram once generated._
 
-## Known limits (learning project)
-No login or payments. Products and orders share one database and user.
-Internal endpoints are hidden from nginx but not authenticated.
-Rollback is best effort: a crash mid-checkout can lose a cart or strand stock.
+## Key Engineering Highlights
 
-## AWS mapping
-web: ALB (+ S3/CloudFront) · services: ECS Fargate · db: RDS · redis: ElastiCache
+- **Checkout & Compensating Actions:** Order placement atomically takes the cart, reserves inventory in `products`, and writes the order to `orders`; failures release reserved stock and restore the cart.
+- **Observability & Probes:** Services expose `/healthz` for liveness/readiness checks and `/metrics` via `prometheus-flask-exporter` using per-service registries.
+- **CI/CD & Security Gates:** GitHub Actions runs Gitleaks history scanning, `pytest` unit tests (with `fakeredis` and mocks), Trivy image scans (blocking fixable `HIGH`/`CRITICAL` findings), and publishes `spice-shop-services` and `spice-shop-web` to GHCR on `main`, gated by branch rulesets.
+
+## Local Run
+
+```bash
+docker compose up --build
+# Open http://localhost:8080
+```
+
+## Testing
+
+```bash
+cd services
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt pytest fakeredis
+python -m pytest
+```
+
+## Screenshots
+
+- _Add screenshot: running Compose stack / checkout & order history table._
+- _Add screenshot: GitHub Actions CI run & GHCR packages._
