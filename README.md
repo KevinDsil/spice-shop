@@ -11,7 +11,22 @@ A three-tier e-commerce microservices application built with Python/Flask, polyg
   - **PostgreSQL:** Product catalog and inventory stock.
   - **MongoDB:** Order documents with nested line items.
 
-> _Architecture diagram placeholder: add diagram once generated._
+```mermaid
+flowchart TB
+  User["Browser"] --> Nginx["Nginx Reverse Proxy<br/>(non-root, /api/*)"]
+
+  Nginx --> Products["Flask: products<br/>(/healthz, /metrics)"]
+  Nginx --> Cart["Flask: cart<br/>(/healthz, /metrics)"]
+  Nginx --> Orders["Flask: orders<br/>(/healthz, /metrics)"]
+
+  Cart <--> Redis[("Redis<br/>TTL Carts")]
+  Products <--> PG[("PostgreSQL<br/>Catalog & Stock")]
+  Orders <--> Mongo[("MongoDB<br/>Order Docs")]
+
+  subgraph CI["GitHub Actions CI (PR & main)"]
+    GL["Gitleaks"] --> PT["pytest"] --> TV["Trivy Scan"] --> GHCR["GHCR Images<br/>(spice-shop-services & web)"]
+  end
+```
 
 ## Key Engineering Highlights
 
@@ -37,5 +52,6 @@ python -m pytest
 
 ## Screenshots
 
-- _Add screenshot: running Compose stack / checkout & order history table._
-- _Add screenshot: GitHub Actions CI run & GHCR packages._
+<img width="1791" height="743" alt="Pasted image (6)" src="https://github.com/user-attachments/assets/a6a3b322-8fe0-464b-affa-e3ee4d317d3b" />
+
+<img width="1871" height="524" alt="image" src="https://github.com/user-attachments/assets/47c2d3d5-f5ca-4dda-bd75-91a7c5a1e0c4" />
